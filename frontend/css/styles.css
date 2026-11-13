@@ -1,0 +1,33 @@
+/*estilos generales de retroMarket */
+
+/* fuentes de google */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap");
+
+/* paleta y variables del sitio */
+:root {
+  /* fondos */
+  --bg: #15131f;
+  --surface: #221c35;
+  --surface-2: #2b2340;
+
+  /* colores principales */
+  --violet: #8b5cf6;
+  --violet-hover: #9a70f8;
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --amber: #fbbf24;
+  --green: #34d399;
+  --red: #f87171;
+
+  /* texto y bordes */
+  --text: #f5f3ff;
+  --muted: #a99fc7;
+  --border: rgba(169, 159, 199, 0.17);
+
+  /* fuentes */
+  --font-text: "Inter", sans-serif;
+  --font-pixel: "Press Start 2P", monospace;
+
+  --radius: 7px;
+  --max-width: 1240px;
+}
