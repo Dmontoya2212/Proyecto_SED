@@ -10,8 +10,8 @@
   --surface-2: #2b2340;
 
   /* colores principales */
-  --violet: #8b5cf6;
-  --violet-hover: #9a70f8;
+  --violet: #7c3aed;
+  --violet-hover: #6d28d9;
   --cyan: #22d3ee;
   --pink: #f472b6;
   --amber: #fbbf24;
@@ -27,7 +27,7 @@
   --font-text: "Inter", sans-serif;
   --font-pixel: "Press Start 2P", monospace;
 
-  --radius: 7px;
+  --radius: 2px;
   --max-width: 1240px;
 }
 
@@ -418,4 +418,124 @@ textarea:focus-visible {
   background: rgba(248, 113, 113, 0.08);
   border-color: rgba(248, 113, 113, 0.3);
   color: var(--red);
+}
+
+/* tablet */
+@media (max-width: 900px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* celular */
+@media (max-width: 620px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-card {
+    padding: 22px 18px;
+  }
+
+  .card-img {
+    height: 240px;
+  }
+}
+
+/* estilo retro */
+.btn {
+  box-shadow: 4px 4px 0 var(--cyan);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+}
+
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--cyan);
+}
+
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--cyan);
+}
+
+.btn-outline {
+  box-shadow: 4px 4px 0 var(--border);
+}
+
+.btn-outline:hover {
+  box-shadow: 6px 6px 0 var(--violet);
+}
+
+.btn-danger {
+  box-shadow: 4px 4px 0 #7f1d1d;
+}
+
+.btn-danger:hover {
+  box-shadow: 6px 6px 0 #7f1d1d;
+}
+
+.btn:disabled {
+  box-shadow: none;
+}
+
+.card {
+  --accent: var(--violet);
+  border-radius: 0;
+  border-top: 0;
+  clip-path: polygon(0 14px, 14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.card::before {
+  content: "";
+  display: block;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 9px);
+  opacity: 0.6;
+}
+
+.card-consolas {
+  --accent: var(--cyan);
+}
+
+.card-juegos {
+  --accent: var(--pink);
+}
+
+.card-accesorios {
+  --accent: var(--amber);
+}
+
+.card-body small {
+  color: var(--accent);
+}
+
+.price {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 400;
+  text-shadow: 2px 2px 0 rgba(251, 191, 36, 0.25);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--cyan);
+  letter-spacing: 0.05em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
