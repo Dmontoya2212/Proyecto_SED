@@ -1,7 +1,10 @@
 const catalogoRepo = require('../repositories/catalogoRepo');
 
-function listarProductos(busqueda) {
-  return catalogoRepo.listar({ busqueda: busqueda ? String(busqueda).trim() : '' });
+function listarProductos({ busqueda, categoria } = {}) {
+  return catalogoRepo.listar({
+    busqueda: busqueda ? String(busqueda).trim() : '',
+    categoria: categoria ? String(categoria).trim() : '',
+  });
 }
 
 async function obtenerProducto(idTexto) {

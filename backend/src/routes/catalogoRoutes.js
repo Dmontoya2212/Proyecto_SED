@@ -5,7 +5,10 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
   try {
-    const productos = await catalogoService.listarProductos(req.query.busqueda);
+    const productos = await catalogoService.listarProductos({
+      busqueda: req.query.busqueda,
+      categoria: req.query.categoria,
+    });
     res.json(productos);
   } catch (err) {
     console.error(err);
