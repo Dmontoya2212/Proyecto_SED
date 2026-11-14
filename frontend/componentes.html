@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetroMarket - Componentes</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="#" class="navbar-logo">RETRO<span>MARKET</span></a>
+      <nav class="navbar-links">
+        <a href="#" class="active">Catálogo</a>
+        <a href="#">Mis productos</a>
+        <a href="#">Usuarios</a>
+      </nav>
+      <div class="navbar-actions">
+        <a href="#" class="btn btn-outline btn-sm">Crear cuenta</a>
+        <a href="#" class="btn btn-sm">Iniciar sesión</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 40px; padding-bottom: 60px;">
+
+    <h1>Componentes</h1>
+    <p style="color: var(--muted); margin-bottom: 40px;">Pagina de referencia con las clases de styles.css para usarlas en las vistas.</p>
+
+    <h2 style="margin-bottom: 16px;">Botones</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px;">
+      <button class="btn">Normal</button>
+      <button class="btn btn-outline">Outline</button>
+      <button class="btn btn-danger">Eliminar</button>
+      <button class="btn btn-sm">Pequeño</button>
+      <button class="btn" disabled>Deshabilitado</button>
+    </div>
+
+    <h2 style="margin-bottom: 16px;">Alertas</h2>
+    <div class="alert alert-success">Producto guardado correctamente</div>
+    <div class="alert alert-error" style="margin-bottom: 40px;">Credenciales inválidas</div>
+
+    <h2 style="margin-bottom: 16px;">Tarjetas</h2>
+    <div class="card-grid" style="margin-bottom: 40px;">
+      <article class="card">
+        <img class="card-img" src="https://placehold.co/600x400/2b2340/a99fc7?text=NES" alt="Consola NES">
+        <div class="card-body">
+          <small>Consolas</small>
+          <h3>Nintendo NES</h3>
+          <p class="price">$120.00</p>
+          <a href="#" class="btn btn-sm">Ver detalle</a>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card-img" src="https://placehold.co/600x400/2b2340/a99fc7?text=Game+Boy" alt="Game Boy">
+        <div class="card-body">
+          <small>Consolas</small>
+          <h3>Game Boy Color</h3>
+          <p class="price">$85.00</p>
+          <a href="#" class="btn btn-sm">Ver detalle</a>
+        </div>
+      </article>
+      <article class="card">
+        <img class="card-img" src="https://placehold.co/600x400/2b2340/a99fc7?text=Zelda" alt="Zelda">
+        <div class="card-body">
+          <small>Juegos</small>
+          <h3>Zelda Ocarina of Time</h3>
+          <p class="price">$40.00</p>
+          <a href="#" class="btn btn-sm">Ver detalle</a>
+        </div>
+      </article>
+    </div>
+
+    <h2 style="margin-bottom: 16px;">Formulario</h2>
+    <form class="form-card" style="margin-bottom: 40px;">
+      <div class="form-field">
+        <label for="nombre">Nombre del producto</label>
+        <input type="text" id="nombre" placeholder="Ej. Nintendo 64">
+      </div>
+      <div class="form-field">
+        <label for="categoria">Categoría</label>
+        <select id="categoria">
+          <option>Consolas</option>
+          <option>Juegos</option>
+          <option>Accesorios</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="precio">Precio</label>
+          <input type="number" id="precio" placeholder="0.00">
+        </div>
+        <div class="form-field error">
+          <label for="stock">Stock</label>
+          <input type="number" id="stock" value="-2">
+          <small>El stock no puede ser negativo</small>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion"></textarea>
+      </div>
+      <button type="button" class="btn">Guardar producto</button>
+    </form>
+
+    <h2 style="margin-bottom: 16px;">Tabla</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Producto</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nintendo NES</td>
+            <td>$120.00</td>
+            <td><span class="badge badge-success">En stock</span></td>
+            <td><button class="btn btn-danger btn-sm">Eliminar</button></td>
+          </tr>
+          <tr>
+            <td>Sega Genesis</td>
+            <td>$95.00</td>
+            <td><span class="badge badge-error">Agotado</span></td>
+            <td><button class="btn btn-danger btn-sm">Eliminar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</body>
+</html>
