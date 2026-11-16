@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const session = require('express-session');
 const pool = require('./db/pool');
 const authRoutes = require('./routes/authRoutes');
@@ -12,8 +13,10 @@ app.use(session({
   secret: 'retromarket-secret-dev',
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 }, // 2 horas
+  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 },
 }));
+
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 
 app.get('/', (req, res) => res.send('RetroMarket backend funcionando'));
 
