@@ -3,6 +3,7 @@ const path = require('path');
 const session = require('express-session');
 const pool = require('./db/pool');
 const authRoutes = require('./routes/authRoutes');
+const productosRoutes = require('./routes/productosRoutes');
 
 const app = express();
 
@@ -30,5 +31,6 @@ app.get('/db-check', async (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/productos', productosRoutes);
 
 app.listen(3000, () => console.log('Escuchando en http://localhost:3000'));
