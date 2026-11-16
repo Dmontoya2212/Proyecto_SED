@@ -1,9 +1,10 @@
 const express = require('express');
+const path = require('path');
 const session = require('express-session');
 const pool = require('./db/pool');
 const authRoutes = require('./routes/authRoutes');
-
-
+const productosRoutes = require('./routes/productosRoutes');
+const facturasRoutes = require('./routes/facturasRoutes');
 
 const app = express();
 
@@ -14,8 +15,10 @@ app.use(session({
   secret: 'retromarket-secret-dev',
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 }, // 2 horas
+  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 },
 }));
+
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 
 app.get('/', (req, res) => res.send('RetroMarket backend funcionando'));
 
@@ -29,7 +32,7 @@ app.get('/db-check', async (req, res) => {
 });
 
 app.use('/auth', authRoutes);
-app.use('/api/productos', catalogoRoutes);                       // <- NUEVO
-app.use(express.static(path.join(__dirname, '../../frontend'))); // <- NUEVO
+app.use('/productos', productosRoutes);
+app.use('/facturas', facturasRoutes);
 
 app.listen(3000, () => console.log('Escuchando en http://localhost:3000'));
