@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Vuelve a jugar</p>
+      <h1 class="hero-titulo">
+        Clásicos que nunca <span class="hero-resaltado">pasan de nivel.</span>
+      </h1>
+      <p class="hero-texto">
+        Consolas, juegos y accesorios revisados. Cada pieza tiene una historia;
+        encuentra la próxima para tu colección.
+      </p>
+      <ul class="hero-stats">
+        <li><strong>+240</strong><span>piezas únicas</span></li>
+        <li><strong>30 días</strong><span>de garantía</span></li>
+        <li><strong>4.9/5</strong><span>comunidad feliz</span></li>
+      </ul>
+    </section>
+
+    <section class="seccion">
+      <p class="eyebrow">La selección</p>
+      <div class="catalogo-cabecera">
+        <h2>Encuentra tu próximo clásico</h2>
+        <span id="contador" class="texto-suave"></span>
+      </div>
+
+      <div id="avisos" class="avisos"></div>
+
+      <div class="barra-filtros">
+        <div class="form-field">
+          <input type="search" id="busqueda" placeholder="Buscar consola, juego o accesorio...">
+        </div>
+        <div id="chips" class="filtros"></div>
+      </div>
+
+      <div id="grid-productos" class="card-grid"></div>
+    </section>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script src="/js/catalogo.js"></script>
+</body>
+</html>
