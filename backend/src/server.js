@@ -5,6 +5,7 @@ const pool = require('./db/pool');
 const authRoutes = require('./routes/authRoutes');
 const productosRoutes = require('./routes/productosRoutes');
 const facturasRoutes = require('./routes/facturasRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -36,5 +37,7 @@ app.use('/auth', authRoutes);
 app.use('/productos', productosRoutes);
 app.use('/api/productos', productosRoutes);
 app.use('/facturas', facturasRoutes);
+app.use('/admin', adminRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.listen(3000, () => console.log('Escuchando en http://localhost:3000'));

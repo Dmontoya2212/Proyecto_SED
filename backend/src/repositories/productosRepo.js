@@ -40,6 +40,16 @@ async function listarPorVendedor(vendedorId) {
   return result.rows;
 }
 
+async function listarParaAdmin() {
+  const result = await pool.query(
+    `SELECT p.*, u.nombre AS vendedor_nombre, u.email AS vendedor_email
+     FROM productos p
+     LEFT JOIN usuarios u ON p.vendedor_id = u.id
+     ORDER BY p.creado_en DESC`
+  );
+  return result.rows;
+}
+
 async function crear(p) {
   const result = await pool.query(
     `INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, categoria, imagen_url)
@@ -81,6 +91,7 @@ async function eliminarDeVendedor(id, vendedorId) {
 
 module.exports = {
   listar,
+  listarParaAdmin,
   buscarPorId,
   buscarPorIdYVendedor,
   listarPorVendedor,

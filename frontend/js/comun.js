@@ -100,7 +100,11 @@ async function montarNavbar(activa) {
   if (usuario && usuario.rol === 'comprador') {
     links.appendChild(enlace('Mis compras', '/factura.html', activa === 'facturas' ? 'active' : ''));
   }
-  if (usuario && (usuario.rol === 'vendedor' || usuario.rol === 'administrador')) {
+  if (usuario && usuario.rol === 'vendedor') {
+    links.appendChild(enlace('Mis productos', '/vendedor.html', activa === 'vendedor' ? 'active' : ''));
+  }
+  if (usuario && usuario.rol === 'administrador') {
+    links.appendChild(enlace('Admin Productos', '/admin-productos.html', activa === 'admin-productos' ? 'active' : ''));
     links.appendChild(enlace('Mis productos', '/vendedor.html', activa === 'vendedor' ? 'active' : ''));
   }
 

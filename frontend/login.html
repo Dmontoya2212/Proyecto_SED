@@ -46,18 +46,19 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const usuario = await montarNavbar('login');
-      if (usuario) {
-        if (usuario.rol === 'vendedor' || usuario.rol === 'administrador') {
-          window.location.href = '/vendedor.html';
-        } else {
-          window.location.href = '/index.html';
-        }
-        return;
-      }
 
       const form = document.getElementById('form-login');
       const avisos = document.getElementById('avisos');
       const btn = document.getElementById('btn-submit');
+
+      // Si ya hay sesión activa, avisar que ingresar con otra cuenta cambiará la sesión
+      if (usuario) {
+        avisos.replaceChildren(el(
+          'div',
+          'alert alert-success',
+          `Sesión actual: ${usuario.nombre} (${usuario.rol}). Puedes ingresar con otra cuenta para cambiar de perfil.`
+        ));
+      }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -87,15 +88,17 @@
             throw new Error(data.error || 'Credenciales inválidas');
           }
 
-          avisos.replaceChildren(el('div', 'alert alert-success', 'Sesión iniciada. Redirigiendo...'));
+          avisos.replaceChildren(el('div', 'alert alert-success', `Bienvenido, ${data.usuario.nombre}. Redirigiendo...`));
 
           setTimeout(() => {
-            if (data.usuario && (data.usuario.rol === 'vendedor' || data.usuario.rol === 'administrador')) {
+            if (data.usuario && data.usuario.rol === 'administrador') {
+              window.location.href = '/admin-productos.html';
+            } else if (data.usuario && data.usuario.rol === 'vendedor') {
               window.location.href = '/vendedor.html';
             } else {
               window.location.href = '/index.html';
             }
-          }, 800);
+          }, 600);
         } catch (err) {
           avisos.replaceChildren(el('div', 'alert alert-error', err.message));
         } finally {
