@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const productosRepo = require('../repositories/productosRepo');
 
 function validarDatosProducto(datos) {
@@ -21,6 +23,19 @@ function validarDatosProducto(datos) {
     const error = new Error('El stock debe ser un número entero mayor o igual a 0');
     error.status = 400;
     throw error;
+  }
+}
+
+function borrarArchivoLocal(rutaRelativa) {
+  if (!rutaRelativa || !rutaRelativa.startsWith('/uploads/')) return;
+  const nombreArchivo = path.basename(rutaRelativa);
+  const rutaCompleta = path.join(__dirname, '..', '..', 'uploads', nombreArchivo);
+  if (fs.existsSync(rutaCompleta)) {
+    try {
+      fs.unlinkSync(rutaCompleta);
+    } catch (e) {
+      // Ignorar error de borrado secundario
+    }
   }
 }
 
@@ -90,13 +105,24 @@ async function actualizar(id, datos, usuario) {
     throw error;
   }
 
+  // Si no se envió nueva imagen, conservar la existente
+  let imagenUrl = productoActual.imagen_url;
+  if (datos.imagen_url !== undefined || datos.imagenUrl !== undefined) {
+    const nuevaImagen = datos.imagenUrl || datos.imagen_url;
+    imagenUrl = nuevaImagen ? nuevaImagen.trim() : null;
+    // Si cambió la imagen y la anterior era un archivo local subido, limpiar el anterior
+    if (productoActual.imagen_url && productoActual.imagen_url !== imagenUrl) {
+      borrarArchivoLocal(productoActual.imagen_url);
+    }
+  }
+
   const datosLimpios = {
     nombre: datos.nombre.trim(),
     descripcion: datos.descripcion ? datos.descripcion.trim() : null,
     precio: Number(datos.precio),
     stock: Number(datos.stock),
     categoria: datos.categoria ? datos.categoria.trim() : null,
-    imagenUrl: datos.imagenUrl || datos.imagen_url || null,
+    imagenUrl,
   };
 
   if (usuario && usuario.rol !== 'administrador') {
@@ -120,11 +146,19 @@ async function eliminar(id, usuario) {
     throw error;
   }
 
+  let eliminado = false;
   if (usuario && usuario.rol !== 'administrador') {
-    return productosRepo.eliminarDeVendedor(id, usuario.id);
+    eliminado = await productosRepo.eliminarDeVendedor(id, usuario.id);
+  } else {
+    await productosRepo.eliminar(id);
+    eliminado = true;
   }
 
-  return productosRepo.eliminar(id);
+  if (eliminado && productoActual.imagen_url) {
+    borrarArchivoLocal(productoActual.imagen_url);
+  }
+
+  return eliminado;
 }
 
 async function listarDeVendedor(vendedorId) {

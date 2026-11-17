@@ -7,14 +7,25 @@ const contenedorTabla = document.getElementById('contenedor-tabla');
 const estadoVacio = document.getElementById('estado-vacio');
 
 const inputId = document.getElementById('producto-id');
+const inputImagenActualUrl = document.getElementById('imagen-actual-url');
 const inputNombre = document.getElementById('nombre');
 const selectCategoria = document.getElementById('categoria');
 const inputPrecio = document.getElementById('precio');
 const inputStock = document.getElementById('stock');
-const inputImagen = document.getElementById('imagen_url');
 const inputDescripcion = document.getElementById('descripcion');
-const btnGuardar = document.getElementById('btn-guardar');
 
+// Dropzone y previsualización de imágenes
+const dropzone = document.getElementById('dropzone');
+const inputImagen = document.getElementById('imagen');
+const dropzoneError = document.getElementById('dropzone-error');
+const previewContenedor = document.getElementById('preview-contenedor');
+const imgPreview = document.getElementById('img-preview');
+const txtPreviewNombre = document.getElementById('txt-preview-nombre');
+const txtPreviewInfo = document.getElementById('txt-preview-info');
+const btnCambiarImagen = document.getElementById('btn-cambiar-imagen');
+const btnQuitarImagen = document.getElementById('btn-quitar-imagen');
+
+const btnGuardar = document.getElementById('btn-guardar');
 const btnNuevoProducto = document.getElementById('btn-nuevo-producto');
 const btnCerrarForm = document.getElementById('btn-cerrar-form');
 const btnCancelar = document.getElementById('btn-cancelar');
@@ -22,6 +33,7 @@ const btnVacioNuevo = document.getElementById('btn-vacio-nuevo');
 
 let misProductos = [];
 let temporizadorAviso;
+let objetoUrlTemporal = null;
 
 function mostrarAviso(texto, tipo = 'error') {
   clearTimeout(temporizadorAviso);
@@ -35,6 +47,10 @@ function limpiarErroresCampos() {
   document.querySelectorAll('.form-field.error').forEach((campo) => {
     campo.classList.remove('error');
   });
+  if (dropzoneError) {
+    dropzoneError.style.display = 'none';
+    dropzoneError.textContent = '';
+  }
 }
 
 function marcarErrorCampo(campoId, mensaje) {
@@ -47,9 +63,76 @@ function marcarErrorCampo(campoId, mensaje) {
   }
 }
 
+function marcarErrorDropzone(mensaje) {
+  const campo = document.getElementById('campo-imagen');
+  if (campo) campo.classList.add('error');
+  if (dropzoneError) {
+    dropzoneError.textContent = mensaje;
+    dropzoneError.style.display = 'block';
+  }
+}
+
+function limpiarPrevisualizacion() {
+  if (objetoUrlTemporal) {
+    URL.revokeObjectURL(objetoUrlTemporal);
+    objetoUrlTemporal = null;
+  }
+  imgPreview.src = '';
+  txtPreviewNombre.textContent = '';
+  txtPreviewInfo.textContent = '';
+  previewContenedor.style.display = 'none';
+  if (dropzone) dropzone.style.display = 'flex';
+  if (dropzoneError) {
+    dropzoneError.style.display = 'none';
+    dropzoneError.textContent = '';
+  }
+}
+
+function procesarArchivoSeleccionado(archivo) {
+  limpiarErroresCampos();
+  if (!archivo) return;
+
+  // Validación de tipo MIME
+  const formatosValidos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  if (!formatosValidos.includes(archivo.type)) {
+    marcarErrorDropzone('Solo se permiten imágenes válidas (JPG, PNG, WebP o GIF)');
+    inputImagen.value = '';
+    return;
+  }
+
+  // Validación de tamaño (máx 5MB)
+  if (archivo.size > 5 * 1024 * 1024) {
+    marcarErrorDropzone('El archivo supera el tamaño máximo permitido (5 MB)');
+    inputImagen.value = '';
+    return;
+  }
+
+  // Sincronizar archivo en input[type=file] si provino de Drag & Drop
+  try {
+    const dt = new DataTransfer();
+    dt.items.add(archivo);
+    inputImagen.files = dt.files;
+  } catch (err) {
+    // Si el navegador no permite modificar input.files directamente, se conserva en memoria
+  }
+
+  if (objetoUrlTemporal) {
+    URL.revokeObjectURL(objetoUrlTemporal);
+  }
+  objetoUrlTemporal = URL.createObjectURL(archivo);
+  imgPreview.src = objetoUrlTemporal;
+  txtPreviewNombre.textContent = archivo.name;
+  txtPreviewInfo.textContent = `${(archivo.size / 1024).toFixed(1)} KB · Listo para publicar`;
+
+  dropzone.style.display = 'none';
+  previewContenedor.style.display = 'flex';
+}
+
 function abrirFormulario(producto = null) {
   limpiarErroresCampos();
   avisos.replaceChildren();
+  limpiarPrevisualizacion();
+  inputImagen.value = '';
 
   if (producto) {
     formTitulo.textContent = `Editar producto #${producto.id}`;
@@ -58,14 +141,29 @@ function abrirFormulario(producto = null) {
     selectCategoria.value = producto.categoria || 'Consolas';
     inputPrecio.value = producto.precio || '';
     inputStock.value = producto.stock != null ? producto.stock : 0;
-    inputImagen.value = producto.imagen_url || '';
     inputDescripcion.value = producto.descripcion || '';
+    inputImagenActualUrl.value = producto.imagen_url || '';
+
+    if (producto.imagen_url) {
+      imgPreview.src = producto.imagen_url;
+      txtPreviewNombre.textContent = 'Foto actual';
+      txtPreviewInfo.textContent = 'Guardada en el catálogo';
+      dropzone.style.display = 'none';
+      previewContenedor.style.display = 'flex';
+    } else {
+      dropzone.style.display = 'flex';
+      previewContenedor.style.display = 'none';
+    }
+
     btnGuardar.textContent = 'Actualizar producto';
   } else {
     formTitulo.textContent = 'Publicar nuevo producto';
     formProducto.reset();
     inputId.value = '';
+    inputImagenActualUrl.value = '';
     selectCategoria.value = 'Consolas';
+    dropzone.style.display = 'flex';
+    previewContenedor.style.display = 'none';
     btnGuardar.textContent = 'Guardar producto';
   }
 
@@ -78,8 +176,76 @@ function cerrarFormulario() {
   seccionFormulario.style.display = 'none';
   formProducto.reset();
   inputId.value = '';
+  inputImagenActualUrl.value = '';
+  limpiarPrevisualizacion();
   limpiarErroresCampos();
 }
+
+// Configuración de eventos para Drag & Drop (Dropzone)
+if (dropzone) {
+  // Click abre el explorador de archivos / Finder
+  dropzone.addEventListener('click', (e) => {
+    if (e.target !== inputImagen) {
+      inputImagen.click();
+    }
+  });
+
+  // Accesibilidad con teclado (Enter o Espacio)
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      inputImagen.click();
+    }
+  });
+
+  // Eventos de arrastre
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((evento) => {
+    dropzone.addEventListener(evento, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  });
+
+  ['dragenter', 'dragover'].forEach((evento) => {
+    dropzone.addEventListener(evento, () => {
+      dropzone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach((evento) => {
+    dropzone.addEventListener(evento, () => {
+      dropzone.classList.remove('dragover');
+    });
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length > 0) {
+      procesarArchivoSeleccionado(dt.files[0]);
+    }
+  });
+}
+
+// Selección manual a través del explorador / Finder
+inputImagen.addEventListener('change', () => {
+  if (inputImagen.files && inputImagen.files.length > 0) {
+    procesarArchivoSeleccionado(inputImagen.files[0]);
+  }
+});
+
+// Botón para cambiar imagen
+if (btnCambiarImagen) {
+  btnCambiarImagen.addEventListener('click', () => {
+    inputImagen.click();
+  });
+}
+
+// Botón para quitar imagen
+btnQuitarImagen.addEventListener('click', () => {
+  inputImagen.value = '';
+  inputImagenActualUrl.value = '';
+  limpiarPrevisualizacion();
+});
 
 function pintarTabla() {
   tablaProductos.replaceChildren();
@@ -196,7 +362,6 @@ async function guardarProducto(e) {
   const categoria = selectCategoria.value;
   const precio = parseFloat(inputPrecio.value);
   const stock = parseInt(inputStock.value, 10);
-  const imagen_url = inputImagen.value.trim();
   const descripcion = inputDescripcion.value.trim();
 
   let hayErrores = false;
@@ -218,14 +383,21 @@ async function guardarProducto(e) {
 
   if (hayErrores) return;
 
-  const payload = {
-    nombre,
-    categoria,
-    precio,
-    stock,
-    imagen_url,
-    descripcion,
-  };
+  // Envío mediante multipart/form-data
+  const formData = new FormData();
+  formData.append('nombre', nombre);
+  formData.append('categoria', categoria);
+  formData.append('precio', precio);
+  formData.append('stock', stock);
+  formData.append('descripcion', descripcion);
+
+  // Si seleccionó un archivo nuevo
+  if (inputImagen.files && inputImagen.files[0]) {
+    formData.append('imagen', inputImagen.files[0]);
+  } else {
+    // Si no seleccionó archivo, enviar el URL actual (o vacío si se quitó)
+    formData.append('imagen_url', inputImagenActualUrl.value || '');
+  }
 
   btnGuardar.disabled = true;
   btnGuardar.textContent = 'Guardando...';
@@ -234,12 +406,10 @@ async function guardarProducto(e) {
     const url = id ? `/productos/${id}` : '/productos';
     const method = id ? 'PUT' : 'POST';
 
+    // NOTA: No establecer Content-Type para que el navegador configure automáticamente multipart/form-data con boundary
     const res = await fetch(url, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
+      body: formData,
     });
 
     const data = await res.json();

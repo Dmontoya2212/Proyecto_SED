@@ -1,6 +1,7 @@
 const express = require('express');
 const productosService = require('../services/productosService');
 const { requiereRol } = require('../middleware/auth');
+const { subirImagen } = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -18,7 +19,7 @@ router.get('/', async (req, res) => {
 });
 
 // Vendedor/Admin: listar mis productos
-// IMPORTANTE: Definida antes de /:id para evitar que Express interprete 'mis-productos' como un parámetro :id
+// IMPORTANTE: Definida antes de /:id para evitar colisiones de rutas con :id
 router.get('/mis-productos', requiereRol('vendedor', 'administrador'), async (req, res) => {
   try {
     const productos = await productosService.listarDeVendedor(req.session.usuario.id);
@@ -48,22 +49,34 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Vendedor/Admin: crear producto
-router.post('/', requiereRol('vendedor', 'administrador'), async (req, res) => {
+// Vendedor/Admin: crear producto (soporta upload multipart con campo 'imagen')
+router.post('/', requiereRol('vendedor', 'administrador'), subirImagen('imagen'), async (req, res) => {
   try {
-    const nuevoProducto = await productosService.crear(req.body, req.session.usuario);
+    // Si se subió archivo con multer, generar la ruta accesible públicamente
+    const imagen_url = req.file ? `/uploads/${req.file.filename}` : req.body.imagen_url;
+    const datos = {
+      ...req.body,
+      imagen_url,
+      vendedorId: req.session.usuario.id,
+    };
+    const nuevoProducto = await productosService.crear(datos, req.session.usuario);
     res.status(201).json(nuevoProducto);
   } catch (err) {
     res.status(err.status || 400).json({ error: err.message });
   }
 });
 
-// Vendedor/Admin: editar producto (protección IDOR: valida pertenencia)
-router.put('/:id', requiereRol('vendedor', 'administrador'), async (req, res) => {
+// Vendedor/Admin: editar producto (protección IDOR y soporte de subida de imagen)
+router.put('/:id', requiereRol('vendedor', 'administrador'), subirImagen('imagen'), async (req, res) => {
   try {
+    const datos = { ...req.body };
+    // Si se subió un archivo nuevo, actualizar imagen_url
+    if (req.file) {
+      datos.imagen_url = `/uploads/${req.file.filename}`;
+    }
     const productoActualizado = await productosService.actualizar(
       req.params.id,
-      req.body,
+      datos,
       req.session.usuario
     );
     res.json(productoActualizado);
