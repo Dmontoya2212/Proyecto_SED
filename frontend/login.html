@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container seccion" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh;">
+    <div class="form-card" style="width: 100%; max-width: 440px;">
+      <p class="eyebrow" style="margin-bottom: 6px;">Bienvenido de nuevo</p>
+      <h1 style="font-size: 24px; margin-bottom: 20px;">Iniciar Sesión</h1>
+
+      <div id="avisos" class="avisos"></div>
+
+      <form id="form-login" novalidate>
+        <div class="form-field">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" required placeholder="tu@email.com" autocomplete="email">
+        </div>
+
+        <div class="form-field">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn" style="width: 100%; margin-top: 10px;">
+          Ingresar
+        </button>
+      </form>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted);">
+        <p style="font-weight: 700; margin-bottom: 6px; color: var(--text);">Cuentas de prueba (seed.js):</p>
+        <p>🕹️ <strong>Vendedor:</strong> mario@retromarket.com / mario123</p>
+        <p>👑 <strong>Admin:</strong> admin@retromarket.com / admin123</p>
+        <p>🛒 <strong>Comprador:</strong> luna@retromarket.com / luna123</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const usuario = await montarNavbar('login');
+      if (usuario) {
+        if (usuario.rol === 'vendedor' || usuario.rol === 'administrador') {
+          window.location.href = '/vendedor.html';
+        } else {
+          window.location.href = '/index.html';
+        }
+        return;
+      }
+
+      const form = document.getElementById('form-login');
+      const avisos = document.getElementById('avisos');
+      const btn = document.getElementById('btn-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        avisos.replaceChildren();
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+          avisos.replaceChildren(el('div', 'alert alert-error', 'Por favor ingresa correo y contraseña'));
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Verificando...';
+
+        try {
+          const res = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || 'Credenciales inválidas');
+          }
+
+          avisos.replaceChildren(el('div', 'alert alert-success', 'Sesión iniciada. Redirigiendo...'));
+
+          setTimeout(() => {
+            if (data.usuario && (data.usuario.rol === 'vendedor' || data.usuario.rol === 'administrador')) {
+              window.location.href = '/vendedor.html';
+            } else {
+              window.location.href = '/index.html';
+            }
+          }, 800);
+        } catch (err) {
+          avisos.replaceChildren(el('div', 'alert alert-error', err.message));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Ingresar';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

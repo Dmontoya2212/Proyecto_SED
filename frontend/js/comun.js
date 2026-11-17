@@ -100,6 +100,9 @@ async function montarNavbar(activa) {
   if (usuario && usuario.rol === 'comprador') {
     links.appendChild(enlace('Mis compras', '/factura.html', activa === 'facturas' ? 'active' : ''));
   }
+  if (usuario && (usuario.rol === 'vendedor' || usuario.rol === 'administrador')) {
+    links.appendChild(enlace('Mis productos', '/vendedor.html', activa === 'vendedor' ? 'active' : ''));
+  }
 
   const acciones = el('div', 'navbar-actions');
   const bolsa = enlace('', '/carrito.html', 'btn btn-outline btn-sm');
