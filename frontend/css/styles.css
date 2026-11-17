@@ -399,6 +399,21 @@ textarea:focus-visible {
   color: var(--red);
 }
 
+.badge-cyan {
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--cyan);
+}
+
+.badge-pink {
+  background: rgba(244, 114, 182, 0.12);
+  color: var(--pink);
+}
+
+.badge-amber {
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--amber);
+}
+
 /* mensajes de exito o error */
 .alert {
   padding: 13px 16px;

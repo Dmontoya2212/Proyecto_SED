@@ -104,7 +104,8 @@ async function montarNavbar(activa) {
     links.appendChild(enlace('Mis productos', '/vendedor.html', activa === 'vendedor' ? 'active' : ''));
   }
   if (usuario && usuario.rol === 'administrador') {
-    links.appendChild(enlace('Admin Productos', '/admin-productos.html', activa === 'admin-productos' ? 'active' : ''));
+    links.appendChild(enlace('Productos', '/admin-productos.html', activa === 'admin-productos' ? 'active' : ''));
+    links.appendChild(enlace('Usuarios', '/admin-usuarios.html', activa === 'admin-usuarios' ? 'active' : ''));
     links.appendChild(enlace('Mis productos', '/vendedor.html', activa === 'vendedor' ? 'active' : ''));
   }
 

@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db/pool');
 const productosService = require('../services/productosService');
+const usuariosService = require('../services/usuariosService');
 const { requiereRol } = require('../middleware/auth');
 const { subirImagen } = require('../middleware/upload');
 
@@ -84,6 +85,54 @@ router.get('/vendedores', async (req, res) => {
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: 'Error al listar vendedores' });
+  }
+});
+
+// ==========================================
+// RUTAS DE GESTIÓN DE USUARIOS (CRUD ADMIN)
+// ==========================================
+
+// Listar todos los usuarios registrados en el sistema
+router.get('/usuarios', async (req, res) => {
+  try {
+    const usuarios = await usuariosService.listar();
+    res.json(usuarios);
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Error al obtener usuarios' });
+  }
+});
+
+// Obtener detalle de un usuario específico
+router.get('/usuarios/:id', async (req, res) => {
+  try {
+    const usuario = await usuariosService.obtener(req.params.id);
+    res.json(usuario);
+  } catch (err) {
+    res.status(err.status || 404).json({ error: err.message });
+  }
+});
+
+// Cambiar rol de un usuario (comprador, vendedor, administrador)
+router.put('/usuarios/:id/rol', async (req, res) => {
+  try {
+    const usuarioActualizado = await usuariosService.cambiarRol(
+      req.params.id,
+      req.body.rol,
+      req.session.usuario
+    );
+    res.json(usuarioActualizado);
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+// Eliminar un usuario del sistema (con prevención de auto-eliminación)
+router.delete('/usuarios/:id', async (req, res) => {
+  try {
+    await usuariosService.eliminar(req.params.id, req.session.usuario);
+    res.json({ mensaje: 'Usuario eliminado correctamente' });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
   }
 });
 

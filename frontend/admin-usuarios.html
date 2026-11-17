@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Usuarios | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container seccion">
+    <div class="catalogo-cabecera" style="margin-bottom: 24px;">
+      <div>
+        <p class="eyebrow" style="color: var(--amber);">Panel de Administración</p>
+        <h1>Gestión de Usuarios y Roles</h1>
+        <p class="texto-suave">Control de cuentas del sistema, auditoría de accesos y asignación de roles de comprador, vendedor o administrador.</p>
+      </div>
+    </div>
+
+    <!-- Resumen de Métricas Rápidas -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px;">
+      <div class="card" style="padding: 16px; background: var(--surface);">
+        <small class="texto-suave" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Total Cuentas</small>
+        <p id="metrica-total" class="price" style="margin-top: 6px; font-size: 22px; color: var(--text);">0</p>
+      </div>
+      <div class="card" style="padding: 16px; background: var(--surface);">
+        <small class="texto-suave" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Compradores</small>
+        <p id="metrica-compradores" class="price" style="margin-top: 6px; font-size: 22px; color: var(--cyan);">0</p>
+      </div>
+      <div class="card" style="padding: 16px; background: var(--surface);">
+        <small class="texto-suave" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Vendedores</small>
+        <p id="metrica-vendedores" class="price" style="margin-top: 6px; font-size: 22px; color: var(--pink);">0</p>
+      </div>
+      <div class="card" style="padding: 16px; background: var(--surface);">
+        <small class="texto-suave" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Administradores</small>
+        <p id="metrica-admins" class="price" style="margin-top: 6px; font-size: 22px; color: var(--amber);">0</p>
+      </div>
+    </div>
+
+    <!-- Barra de Búsqueda y Filtros Rápidos -->
+    <div class="barra-filtros" style="margin-bottom: 24px;">
+      <div class="form-field">
+        <input type="search" id="busqueda" placeholder="Buscar por nombre, correo electrónico o dirección...">
+      </div>
+      <div id="chips-roles" class="filtros"></div>
+      <span id="contador-usuarios" class="texto-suave" style="font-size: 13px; align-self: center;"></span>
+    </div>
+
+    <div id="avisos" class="avisos"></div>
+
+    <!-- Tabla de Usuarios Registrados -->
+    <div id="contenedor-tabla" class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">ID</th>
+            <th>Usuario</th>
+            <th>Correo Electrónico</th>
+            <th>Dirección</th>
+            <th>Rol en el Sistema</th>
+            <th>Fecha de Registro</th>
+            <th style="text-align: right; min-width: 120px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-usuarios"></tbody>
+      </table>
+    </div>
+
+    <!-- Estado vacío -->
+    <div id="estado-vacio" class="bolsa-vacia" style="display: none;">
+      <h2>No se encontraron usuarios</h2>
+      <p class="texto-suave">No hay cuentas que coincidan con la búsqueda o filtro seleccionado.</p>
+    </div>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script src="/js/admin-usuarios.js"></script>
+</body>
+</html>
