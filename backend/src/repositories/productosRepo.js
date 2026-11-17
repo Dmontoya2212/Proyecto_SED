@@ -24,6 +24,14 @@ async function buscarPorId(id) {
   return result.rows[0];
 }
 
+async function buscarPorIdYVendedor(id, vendedorId) {
+  const result = await pool.query(
+    'SELECT * FROM productos WHERE id = $1 AND vendedor_id = $2',
+    [id, vendedorId]
+  );
+  return result.rows[0];
+}
+
 async function listarPorVendedor(vendedorId) {
   const result = await pool.query(
     'SELECT * FROM productos WHERE vendedor_id = $1 ORDER BY creado_en DESC',
@@ -50,8 +58,35 @@ async function actualizar(id, p) {
   return result.rows[0];
 }
 
+async function actualizarDeVendedor(id, vendedorId, p) {
+  const result = await pool.query(
+    `UPDATE productos SET nombre=$1, descripcion=$2, precio=$3, stock=$4, categoria=$5, imagen_url=$6
+     WHERE id=$7 AND vendedor_id=$8 RETURNING *`,
+    [p.nombre, p.descripcion, p.precio, p.stock, p.categoria, p.imagenUrl, id, vendedorId]
+  );
+  return result.rows[0];
+}
+
 async function eliminar(id) {
   await pool.query('DELETE FROM productos WHERE id = $1', [id]);
 }
 
-module.exports = { listar, buscarPorId, listarPorVendedor, crear, actualizar, eliminar };
+async function eliminarDeVendedor(id, vendedorId) {
+  const result = await pool.query(
+    'DELETE FROM productos WHERE id = $1 AND vendedor_id = $2 RETURNING id',
+    [id, vendedorId]
+  );
+  return result.rowCount > 0;
+}
+
+module.exports = {
+  listar,
+  buscarPorId,
+  buscarPorIdYVendedor,
+  listarPorVendedor,
+  crear,
+  actualizar,
+  actualizarDeVendedor,
+  eliminar,
+  eliminarDeVendedor,
+};

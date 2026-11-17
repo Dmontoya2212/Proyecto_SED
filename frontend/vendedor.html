@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Vendedor | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container seccion">
+    <div class="catalogo-cabecera" style="margin-bottom: 24px; align-items: center;">
+      <div>
+        <p class="eyebrow">Panel de Vendedor</p>
+        <h1>Mis productos</h1>
+        <p class="texto-suave">Gestiona las piezas de tu catálogo retro, publica nuevos artículos y mantén tu inventario al día.</p>
+      </div>
+      <div>
+        <button id="btn-nuevo-producto" class="btn" type="button">+ Publicar producto</button>
+      </div>
+    </div>
+
+    <div id="avisos" class="avisos"></div>
+
+    <!-- Formulario para Crear / Editar Producto -->
+    <section id="seccion-formulario" class="form-card" style="display: none; margin-bottom: 35px; max-width: 720px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <h2 id="form-titulo">Publicar nuevo producto</h2>
+        <button id="btn-cerrar-form" type="button" class="btn btn-outline btn-sm" aria-label="Cerrar formulario">✕</button>
+      </div>
+
+      <form id="form-producto" novalidate>
+        <input type="hidden" id="producto-id" value="">
+
+        <div class="form-field" id="campo-nombre">
+          <label for="nombre">Nombre del producto *</label>
+          <input type="text" id="nombre" placeholder="Ej. Nintendo 64 Edición Pikachu" required autocomplete="off">
+          <small>Mínimo 3 caracteres</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field" id="campo-categoria">
+            <label for="categoria">Categoría</label>
+            <select id="categoria">
+              <option value="Consolas">Consolas</option>
+              <option value="Juegos">Juegos</option>
+              <option value="Accesorios">Accesorios</option>
+            </select>
+          </div>
+          <div class="form-field" id="campo-precio">
+            <label for="precio">Precio (USD) *</label>
+            <input type="number" id="precio" step="0.01" min="0.01" placeholder="0.00" required>
+            <small>Mayor a 0.00</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field" id="campo-stock">
+            <label for="stock">Stock disponible *</label>
+            <input type="number" id="stock" step="1" min="0" placeholder="0" required>
+            <small>Número entero mayor o igual a 0</small>
+          </div>
+          <div class="form-field" id="campo-imagen">
+            <label for="imagen_url">URL de imagen (opcional)</label>
+            <input type="text" id="imagen_url" placeholder="https://ejemplo.com/foto.jpg">
+            <small>Campo de texto (subida de archivos en próxima rama)</small>
+          </div>
+        </div>
+
+        <div class="form-field" id="campo-descripcion">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" placeholder="Describe el estado de conservación de la pieza, accesorios incluidos o detalles para el comprador..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button type="submit" id="btn-guardar" class="btn">Guardar producto</button>
+          <button type="button" id="btn-cancelar" class="btn btn-outline">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tabla con los productos del vendedor -->
+    <div id="contenedor-tabla" class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 70px;">Imagen</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th style="text-align: right;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-productos"></tbody>
+      </table>
+    </div>
+
+    <!-- Estado vacío cuando no hay productos registrados -->
+    <div id="estado-vacio" class="bolsa-vacia" style="display: none;">
+      <h2>Aún no tienes productos publicados</h2>
+      <p class="texto-suave">Publica tu primera consola, juego o accesorio retro para comenzar a vender.</p>
+      <button id="btn-vacio-nuevo" type="button" class="btn">+ Publicar mi primer producto</button>
+    </div>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script src="/js/vendedor.js"></script>
+</body>
+</html>

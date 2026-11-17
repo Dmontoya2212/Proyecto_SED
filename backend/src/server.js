@@ -33,6 +33,7 @@ app.get('/db-check', async (req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/productos', productosRoutes);
+app.use('/api/productos', productosRoutes);
 app.use('/facturas', facturasRoutes);
 
 app.listen(3000, () => console.log('Escuchando en http://localhost:3000'));
