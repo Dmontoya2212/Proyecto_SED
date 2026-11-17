@@ -71,7 +71,11 @@ async function obtenerParaVendedor(id, usuario) {
 async function crear(datos, usuario) {
   validarDatosProducto(datos);
 
-  const vendedorId = usuario ? usuario.id : datos.vendedorId;
+  let vendedorId = usuario ? usuario.id : datos.vendedorId;
+  if (usuario && usuario.rol === 'administrador' && datos.vendedorId) {
+    vendedorId = Number(datos.vendedorId);
+  }
+
   if (!vendedorId) {
     const error = new Error('Vendedor no identificado');
     error.status = 400;
@@ -165,8 +169,13 @@ async function listarDeVendedor(vendedorId) {
   return productosRepo.listarPorVendedor(vendedorId);
 }
 
+async function listarParaAdmin() {
+  return productosRepo.listarParaAdmin();
+}
+
 module.exports = {
   listar,
+  listarParaAdmin,
   obtener,
   obtenerParaVendedor,
   crear,
