@@ -2,13 +2,21 @@ const facturasRepo = require('../repositories/facturasRepo');
 const productosRepo = require('../repositories/productosRepo');
 
 async function crearDesdeCarrito(compradorId, carrito) {
-  if (!carrito || !carrito.length) throw new Error('El carrito está vacío');
+  if (!Array.isArray(carrito) || !carrito.length) throw new Error('El carrito está vacío');
   // El precio lo tomamos de la BD, no del cliente (eso sí lo hacemos bien)
   const items = [];
   for (const linea of carrito) {
-    const prod = await productosRepo.buscarPorId(linea.producto_id);
-    if (!prod) throw new Error(`Producto ${linea.producto_id} no existe`);
-    items.push({ producto_id: prod.id, cantidad: linea.cantidad, precio_unitario: prod.precio });
+    const productoId = Number(linea && linea.producto_id);
+    const cantidad = Number(linea && linea.cantidad);
+    if (!Number.isInteger(productoId) || productoId <= 0) {
+      throw new Error('Producto inválido en el carrito');
+    }
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      throw new Error('La cantidad debe ser un número entero mayor a cero');
+    }
+    const prod = await productosRepo.buscarPorId(productoId);
+    if (!prod) throw new Error(`Producto ${productoId} no existe`);
+    items.push({ producto_id: prod.id, cantidad, precio_unitario: prod.precio });
   }
   return facturasRepo.crear(compradorId, items);
 }
