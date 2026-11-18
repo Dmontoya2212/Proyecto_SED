@@ -317,14 +317,25 @@ function pintarTabla() {
       celdaEstado.appendChild(badge);
     }
 
-    // Celda acciones (Botón editar)
+    // Celda acciones (Botones editar y eliminar)
     const celdaAcciones = el('td');
     celdaAcciones.style.textAlign = 'right';
+    const contBotones = el('div');
+    contBotones.style.display = 'inline-flex';
+    contBotones.style.gap = '8px';
+
     const btnEditar = el('button', 'btn btn-outline btn-sm', 'Editar');
     btnEditar.type = 'button';
     btnEditar.dataset.accion = 'editar';
     btnEditar.dataset.id = p.id;
-    celdaAcciones.appendChild(btnEditar);
+
+    const btnEliminar = el('button', 'btn btn-danger btn-sm', 'Eliminar');
+    btnEliminar.type = 'button';
+    btnEliminar.dataset.accion = 'eliminar';
+    btnEliminar.dataset.id = p.id;
+
+    contBotones.append(btnEditar, btnEliminar);
+    celdaAcciones.appendChild(contBotones);
 
     fila.append(celdaImg, celdaNombre, celdaCategoria, celdaPrecio, celdaStock, celdaEstado, celdaAcciones);
     tablaProductos.appendChild(fila);
@@ -432,15 +443,50 @@ async function guardarProducto(e) {
   }
 }
 
-// Delegación de eventos para la tabla (botón editar)
-tablaProductos.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-accion="editar"]');
-  if (!btn) return;
+// Eliminar un producto propio con confirmación
+async function eliminarProducto(id) {
+  const prod = misProductos.find((p) => p.id === id);
+  const nombre = prod ? `"${prod.nombre}"` : 'este producto';
 
-  const id = Number(btn.dataset.id);
-  const producto = misProductos.find((p) => p.id === id);
-  if (producto) {
-    abrirFormulario(producto);
+  const confirmar = window.confirm(`¿Estás seguro de que deseas eliminar permanentemente ${nombre} de tu inventario?`);
+  if (!confirmar) return;
+
+  avisos.replaceChildren();
+
+  try {
+    const res = await fetch(`/productos/${id}`, {
+      method: 'DELETE',
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'No se pudo eliminar el producto');
+    }
+
+    mostrarAviso('Producto eliminado correctamente de tu inventario.', 'success');
+    await cargarMisProductos();
+  } catch (err) {
+    mostrarAviso(err.message, 'error');
+  }
+}
+
+// Delegación de eventos para la tabla (botones editar y eliminar)
+tablaProductos.addEventListener('click', (e) => {
+  const btnEditar = e.target.closest('button[data-accion="editar"]');
+  if (btnEditar) {
+    const id = Number(btnEditar.dataset.id);
+    const producto = misProductos.find((p) => p.id === id);
+    if (producto) {
+      abrirFormulario(producto);
+    }
+    return;
+  }
+
+  const btnEliminar = e.target.closest('button[data-accion="eliminar"]');
+  if (btnEliminar) {
+    const id = Number(btnEliminar.dataset.id);
+    eliminarProducto(id);
   }
 });
 

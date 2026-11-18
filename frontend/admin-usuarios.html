@@ -17,7 +17,66 @@
         <h1>Gestión de Usuarios y Roles</h1>
         <p class="texto-suave">Control de cuentas del sistema, auditoría de accesos y asignación de roles de comprador, vendedor o administrador.</p>
       </div>
+      <div>
+        <button id="btn-nuevo-usuario" class="btn" type="button">+ Crear nuevo usuario</button>
+      </div>
     </div>
+
+    <!-- Formulario para Crear / Editar Usuario -->
+    <section id="seccion-formulario-usuario" class="card form-card" style="display: none; margin-bottom: 30px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 id="form-usuario-titulo" style="margin: 0; font-size: 20px;">Crear nuevo usuario</h2>
+        <button type="button" id="btn-cerrar-form-usuario" class="btn btn-outline btn-sm" aria-label="Cerrar formulario">✕</button>
+      </div>
+
+      <form id="form-usuario" novalidate>
+        <input type="hidden" id="usuario-id">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+          <div class="form-field" id="campo-usuario-nombre">
+            <label for="usuario-nombre">Nombre completo *</label>
+            <input type="text" id="usuario-nombre" placeholder="Ej. Mario Bros" required>
+            <small class="error-msg" style="display: none;"></small>
+          </div>
+
+          <div class="form-field" id="campo-usuario-email">
+            <label for="usuario-email">Correo electrónico *</label>
+            <input type="email" id="usuario-email" placeholder="usuario@retromarket.com" required>
+            <small class="error-msg" style="display: none;"></small>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 10px;">
+          <div class="form-field" id="campo-usuario-rol">
+            <label for="usuario-rol">Rol en el sistema *</label>
+            <select id="usuario-rol" required>
+              <option value="comprador">Comprador</option>
+              <option value="vendedor">Vendedor</option>
+              <option value="administrador">Administrador</option>
+            </select>
+            <small class="error-msg" style="display: none;"></small>
+          </div>
+
+          <div class="form-field" id="campo-usuario-password">
+            <label for="usuario-password">Contraseña <span id="label-password-req">*</span></label>
+            <input type="password" id="usuario-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+            <small id="ayuda-password" class="texto-suave" style="font-size: 12px; margin-top: 4px; display: block;">Mínimo 6 caracteres.</small>
+            <small class="error-msg" style="display: none;"></small>
+          </div>
+        </div>
+
+        <div class="form-field" id="campo-usuario-direccion" style="margin-top: 10px;">
+          <label for="usuario-direccion">Dirección postal / Envío</label>
+          <input type="text" id="usuario-direccion" placeholder="Ej. Calle Retro 1985, Apt. 4B, San Salvador">
+          <small class="error-msg" style="display: none;"></small>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 18px;">
+          <button type="submit" id="btn-guardar-usuario" class="btn">Guardar usuario</button>
+          <button type="button" id="btn-cancelar-usuario" class="btn btn-outline">Cancelar</button>
+        </div>
+      </form>
+    </section>
 
     <!-- Resumen de Métricas Rápidas -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px;">
@@ -61,7 +120,7 @@
             <th>Dirección</th>
             <th>Rol en el Sistema</th>
             <th>Fecha de Registro</th>
-            <th style="text-align: right; min-width: 120px;">Acciones</th>
+            <th style="text-align: right; min-width: 170px;">Acciones</th>
           </tr>
         </thead>
         <tbody id="tabla-usuarios"></tbody>

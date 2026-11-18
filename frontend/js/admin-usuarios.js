@@ -12,11 +12,104 @@ const metricaCompradores = document.getElementById('metrica-compradores');
 const metricaVendedores = document.getElementById('metrica-vendedores');
 const metricaAdmins = document.getElementById('metrica-admins');
 
+// Elementos del formulario para Crear / Editar Usuario
+const seccionFormulario = document.getElementById('seccion-formulario-usuario');
+const formUsuario = document.getElementById('form-usuario');
+const formUsuarioTitulo = document.getElementById('form-usuario-titulo');
+const inputUsuarioId = document.getElementById('usuario-id');
+const inputNombre = document.getElementById('usuario-nombre');
+const inputEmail = document.getElementById('usuario-email');
+const selectRol = document.getElementById('usuario-rol');
+const inputPassword = document.getElementById('usuario-password');
+const labelPasswordReq = document.getElementById('label-password-req');
+const ayudaPassword = document.getElementById('ayuda-password');
+const inputDireccion = document.getElementById('usuario-direccion');
+const btnNuevoUsuario = document.getElementById('btn-nuevo-usuario');
+const btnCerrarFormUsuario = document.getElementById('btn-cerrar-form-usuario');
+const btnCancelarUsuario = document.getElementById('btn-cancelar-usuario');
+const btnGuardarUsuario = document.getElementById('btn-guardar-usuario');
+
 let todosUsuarios = [];
 let rolActivo = '';
 let textoBusqueda = '';
 let temporizadorAviso;
 let sesionActual = null;
+
+function limpiarErroresCampos() {
+  document.querySelectorAll('#form-usuario .form-field').forEach((c) => {
+    c.classList.remove('has-error');
+    const msg = c.querySelector('.error-msg');
+    if (msg) {
+      msg.style.display = 'none';
+      msg.textContent = '';
+    }
+  });
+}
+
+function marcarErrorCampo(campoId, mensaje) {
+  const campo = document.getElementById(campoId);
+  if (!campo) return;
+  campo.classList.add('has-error');
+  const msg = campo.querySelector('.error-msg');
+  if (msg) {
+    msg.textContent = mensaje;
+    msg.style.display = 'block';
+  }
+}
+
+function abrirFormularioUsuario(usuario = null) {
+  limpiarErroresCampos();
+  avisos.replaceChildren();
+
+  if (usuario) {
+    formUsuarioTitulo.textContent = `Editar usuario #${usuario.id}`;
+    btnGuardarUsuario.textContent = 'Actualizar usuario';
+    inputUsuarioId.value = usuario.id;
+    inputNombre.value = usuario.nombre || '';
+    inputEmail.value = usuario.email || '';
+    selectRol.value = usuario.rol || 'comprador';
+    inputDireccion.value = usuario.direccion || '';
+    inputPassword.value = '';
+    inputPassword.required = false;
+    if (labelPasswordReq) labelPasswordReq.textContent = '(opcional)';
+    if (ayudaPassword) ayudaPassword.textContent = 'Déjala vacía si deseas conservar la contraseña actual (mín. 6 si se cambia).';
+
+    // Si es la cuenta en sesión del admin, prevenir auto-degradación de rol en el formulario
+    if (sesionActual && Number(sesionActual.id) === Number(usuario.id)) {
+      selectRol.disabled = true;
+      selectRol.title = 'Por seguridad, no puedes cambiar tu propio rol de administrador';
+    } else {
+      selectRol.disabled = false;
+      selectRol.title = '';
+    }
+  } else {
+    formUsuarioTitulo.textContent = 'Crear nuevo usuario';
+    btnGuardarUsuario.textContent = 'Crear usuario';
+    inputUsuarioId.value = '';
+    inputNombre.value = '';
+    inputEmail.value = '';
+    selectRol.value = 'comprador';
+    selectRol.disabled = false;
+    selectRol.title = '';
+    inputDireccion.value = '';
+    inputPassword.value = '';
+    inputPassword.required = true;
+    if (labelPasswordReq) labelPasswordReq.textContent = '*';
+    if (ayudaPassword) ayudaPassword.textContent = 'Mínimo 6 caracteres.';
+  }
+
+  seccionFormulario.style.display = 'block';
+  seccionFormulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cerrarFormularioUsuario() {
+  seccionFormulario.style.display = 'none';
+  limpiarErroresCampos();
+  formUsuario.reset();
+  inputUsuarioId.value = '';
+  selectRol.disabled = false;
+  selectRol.title = '';
+}
 
 function mostrarAviso(texto, tipo = 'error') {
   clearTimeout(temporizadorAviso);
@@ -195,22 +288,34 @@ function pintarTabla() {
     // Fecha de registro
     const celdaFecha = el('td', 'texto-suave', formatearFecha(u.creado_en));
 
-    // Acciones: Eliminar
+    // Acciones: Editar y Eliminar
     const celdaAcciones = el('td');
     celdaAcciones.style.textAlign = 'right';
+
+    const contBotones = el('div');
+    contBotones.style.display = 'inline-flex';
+    contBotones.style.gap = '8px';
+
+    const btnEditar = el('button', 'btn btn-outline btn-sm', 'Editar');
+    btnEditar.type = 'button';
+    btnEditar.dataset.accion = 'editar';
+    btnEditar.dataset.id = u.id;
+    contBotones.appendChild(btnEditar);
 
     if (esPropiaCuenta) {
       const btnInactivo = el('button', 'btn btn-outline btn-sm', 'En sesión');
       btnInactivo.disabled = true;
       btnInactivo.title = 'No puedes eliminar tu propia cuenta mientras estás logueado';
-      celdaAcciones.appendChild(btnInactivo);
+      contBotones.appendChild(btnInactivo);
     } else {
       const btnEliminar = el('button', 'btn btn-danger btn-sm', 'Eliminar');
       btnEliminar.type = 'button';
       btnEliminar.dataset.accion = 'eliminar';
       btnEliminar.dataset.id = u.id;
-      celdaAcciones.appendChild(btnEliminar);
+      contBotones.appendChild(btnEliminar);
     }
+
+    celdaAcciones.appendChild(contBotones);
 
     fila.append(celdaId, celdaUsuario, celdaEmail, celdaDir, celdaRol, celdaFecha, celdaAcciones);
     tablaUsuarios.appendChild(fila);
@@ -315,7 +420,91 @@ async function eliminarUsuario(id) {
   }
 }
 
-// Eventos delegados en la tabla (cambio de rol y eliminación)
+// Crear o Actualizar usuario mediante formulario
+async function guardarUsuario(e) {
+  e.preventDefault();
+  limpiarErroresCampos();
+  avisos.replaceChildren();
+
+  const id = inputUsuarioId.value;
+  const nombre = inputNombre.value.trim();
+  const email = inputEmail.value.trim();
+  const rol = selectRol.value;
+  const direccion = inputDireccion.value.trim();
+  const password = inputPassword.value;
+
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let hayErrores = false;
+
+  if (!nombre || nombre.length < 2) {
+    marcarErrorCampo('campo-usuario-nombre', 'El nombre debe tener al menos 2 caracteres');
+    hayErrores = true;
+  }
+
+  if (!email || !EMAIL_REGEX.test(email)) {
+    marcarErrorCampo('campo-usuario-email', 'Ingresa un correo electrónico válido');
+    hayErrores = true;
+  }
+
+  if (!rol) {
+    marcarErrorCampo('campo-usuario-rol', 'Selecciona un rol válido');
+    hayErrores = true;
+  }
+
+  if (!id && (!password || password.length < 6)) {
+    marcarErrorCampo('campo-usuario-password', 'La contraseña es obligatoria y debe tener al menos 6 caracteres');
+    hayErrores = true;
+  } else if (id && password && password.length < 6) {
+    marcarErrorCampo('campo-usuario-password', 'La nueva contraseña debe tener al menos 6 caracteres');
+    hayErrores = true;
+  }
+
+  if (hayErrores) return;
+
+  btnGuardarUsuario.disabled = true;
+  btnGuardarUsuario.textContent = 'Guardando...';
+
+  try {
+    const payload = {
+      nombre,
+      email,
+      rol,
+      direccion,
+    };
+    if (password) {
+      payload.password = password;
+    }
+
+    const url = id ? `/admin/usuarios/${id}` : '/admin/usuarios';
+    const metodo = id ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'No se pudo guardar el usuario');
+    }
+
+    mostrarAviso(
+      id ? `Usuario "${nombre}" actualizado correctamente.` : `Usuario "${nombre}" creado exitosamente.`,
+      'success'
+    );
+    cerrarFormularioUsuario();
+    await cargarUsuarios();
+  } catch (err) {
+    mostrarAviso(err.message, 'error');
+  } finally {
+    btnGuardarUsuario.disabled = false;
+    btnGuardarUsuario.textContent = id ? 'Actualizar usuario' : 'Guardar usuario';
+  }
+}
+
+// Eventos delegados en la tabla (editar, cambio de rol y eliminación)
 tablaUsuarios.addEventListener('change', (e) => {
   const select = e.target.closest('.select-rol-usuario');
   if (!select) return;
@@ -325,12 +514,36 @@ tablaUsuarios.addEventListener('change', (e) => {
 });
 
 tablaUsuarios.addEventListener('click', (e) => {
+  const btnEditar = e.target.closest('button[data-accion="editar"]');
+  if (btnEditar) {
+    const id = Number(btnEditar.dataset.id);
+    const u = todosUsuarios.find((x) => x.id === id);
+    if (u) {
+      abrirFormularioUsuario(u);
+    }
+    return;
+  }
+
   const btnEliminar = e.target.closest('button[data-accion="eliminar"]');
   if (btnEliminar) {
     const id = Number(btnEliminar.dataset.id);
     eliminarUsuario(id);
   }
 });
+
+// Eventos de botones y formulario de usuarios
+if (btnNuevoUsuario) {
+  btnNuevoUsuario.addEventListener('click', () => abrirFormularioUsuario());
+}
+if (btnCerrarFormUsuario) {
+  btnCerrarFormUsuario.addEventListener('click', cerrarFormularioUsuario);
+}
+if (btnCancelarUsuario) {
+  btnCancelarUsuario.addEventListener('click', cerrarFormularioUsuario);
+}
+if (formUsuario) {
+  formUsuario.addEventListener('submit', guardarUsuario);
+}
 
 // Inicialización de la vista
 document.addEventListener('DOMContentLoaded', async () => {

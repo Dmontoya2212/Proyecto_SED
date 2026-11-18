@@ -112,6 +112,30 @@ router.get('/usuarios/:id', async (req, res) => {
   }
 });
 
+// Crear un usuario nuevo desde el panel de admin
+router.post('/usuarios', async (req, res) => {
+  try {
+    const nuevoUsuario = await usuariosService.crear(req.body);
+    res.status(201).json(nuevoUsuario);
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
+// Actualizar un usuario existente (nombre, email, dirección, rol, contraseña opcional)
+router.put('/usuarios/:id', async (req, res) => {
+  try {
+    const usuarioActualizado = await usuariosService.actualizar(
+      req.params.id,
+      req.body,
+      req.session.usuario
+    );
+    res.json(usuarioActualizado);
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
 // Cambiar rol de un usuario (comprador, vendedor, administrador)
 router.put('/usuarios/:id/rol', async (req, res) => {
   try {
