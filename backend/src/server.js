@@ -1,7 +1,6 @@
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
-const pool = require('./db/pool');
 const authRoutes = require('./routes/authRoutes');
 const productosRoutes = require('./routes/productosRoutes');
 const facturasRoutes = require('./routes/facturasRoutes');
@@ -13,7 +12,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-  secret: 'retromarket-secret-dev',
+  secret: process.env.SESSION_SECRET || 'retromarket-secret-dev',
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 },
@@ -22,22 +21,17 @@ app.use(session({
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
-app.get('/', (req, res) => res.send('RetroMarket backend funcionando'));
-
-app.get('/db-check', async (req, res) => {
-  try {
-    const result = await pool.query('SELECT COUNT(*) FROM usuarios');
-    res.send(`Conexión OK. Usuarios en BD: ${result.rows[0].count}`);
-  } catch (err) {
-    res.status(500).send('Error: ' + err.message);
-  }
-});
-
 app.use('/auth', authRoutes);
 app.use('/productos', productosRoutes);
-app.use('/api/productos', productosRoutes);
 app.use('/facturas', facturasRoutes);
 app.use('/admin', adminRoutes);
-app.use('/api/admin', adminRoutes);
+
+// Manejador central de errores: respuesta JSON genérica, sin exponer el stack trace
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  const mensaje = status < 500 ? err.message : 'Error interno del servidor';
+  res.status(status).json({ error: mensaje });
+});
 
 app.listen(3000, () => console.log('Escuchando en http://localhost:3000'));
