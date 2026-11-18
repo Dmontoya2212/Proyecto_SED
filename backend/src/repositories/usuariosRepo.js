@@ -46,13 +46,24 @@ async function actualizarRol(id, nuevoRol) {
   return result.rows[0];
 }
 
-async function actualizar(id, { nombre, email, direccion }) {
+async function actualizar(id, { nombre, email, direccion, rol, passwordHash }) {
+  if (passwordHash) {
+    const result = await pool.query(
+      `UPDATE usuarios 
+       SET nombre = $1, email = $2, direccion = $3, rol = COALESCE($4, rol), password_hash = $5
+       WHERE id = $6 
+       RETURNING id, nombre, email, rol, direccion, creado_en`,
+      [nombre, email, direccion, rol || null, passwordHash, id]
+    );
+    return result.rows[0];
+  }
+
   const result = await pool.query(
     `UPDATE usuarios 
-     SET nombre = $1, email = $2, direccion = $3 
-     WHERE id = $4 
+     SET nombre = $1, email = $2, direccion = $3, rol = COALESCE($4, rol)
+     WHERE id = $5 
      RETURNING id, nombre, email, rol, direccion, creado_en`,
-    [nombre, email, direccion, id]
+    [nombre, email, direccion, rol || null, id]
   );
   return result.rows[0];
 }
