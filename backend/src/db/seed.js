@@ -25,18 +25,18 @@ async function seed() {
 
   const vendedorId = ids['mario@retromarket.com'];
   const productos = [
-    { nombre: 'Nintendo Game Boy',    cat: 'Consolas',   precio: 129.90, stock: 4 },
-    { nombre: 'Control SNES Classic', cat: 'Accesorios', precio: 48.50,  stock: 8 },
-    { nombre: 'Arcade Cabinet 1987',  cat: 'Consolas',   precio: 890.00, stock: 1 },
-    { nombre: 'PlayStation Classic',  cat: 'Consolas',   precio: 179.00, stock: 3 },
-    { nombre: 'Zelda: Ocarina N64',   cat: 'Juegos',     precio: 65.00,  stock: 5 },
-    { nombre: 'Super Mario World',    cat: 'Juegos',     precio: 55.00,  stock: 7 },
+    { nombre: 'Nintendo Game Boy',    cat: 'Consolas',   precio: 129.90, stock: 4, img: 'game-boy.png' },
+    { nombre: 'Control SNES Classic', cat: 'Accesorios', precio: 48.50,  stock: 8, img: 'control-snes.png' },
+    { nombre: 'Sega Genesis',        cat: 'Consolas',   precio: 149.00, stock: 2, img: 'sega-genesis.png' },
+    { nombre: 'PlayStation Classic',  cat: 'Consolas',   precio: 179.00, stock: 3, img: 'playstation-classic.png' },
+    { nombre: 'Zelda: Ocarina N64',   cat: 'Juegos',     precio: 65.00,  stock: 5, img: 'zelda-ocarina-n64.png' },
+    { nombre: 'Super Mario World',    cat: 'Juegos',     precio: 55.00,  stock: 7, img: 'super-mario-world.png' },
   ];
   for (const p of productos) {
     await pool.query(
-      `INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, categoria)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [vendedorId, p.nombre, `Pieza clásica: ${p.nombre}. Revisada y lista para jugar.`, p.precio, p.stock, p.cat]
+        `INSERT INTO productos (vendedor_id, nombre, descripcion, precio, stock, categoria, imagen_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [vendedorId, p.nombre, `Pieza clásica: ${p.nombre}. Revisada y lista para jugar.`, p.precio, p.stock, p.cat, `/img/productos/${p.img}`]
     );
   }
   console.log('Seed completo');

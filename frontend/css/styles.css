@@ -731,3 +731,14 @@ textarea:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+.card {
+  background:
+          radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.22), transparent 70%) 0 14px / 100% 210px no-repeat,
+          var(--surface);
+}
+
+.card-img {
+  object-fit: contain;
+  padding: 14px;
+}
