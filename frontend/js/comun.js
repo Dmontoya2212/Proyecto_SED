@@ -118,8 +118,7 @@ async function montarNavbar(activa) {
   }
 
   if (usuario) {
-    acciones.appendChild(el('span', 'navbar-usuario', `${usuario.nombre || 'Usuario'} · ${usuario.rol}`));
-    const salir = el('button', 'btn btn-sm', 'Salir');
+    acciones.appendChild(enlace(`${usuario.nombre || 'Usuario'} · ${usuario.rol}`, '/perfil.html', 'navbar-usuario'));    const salir = el('button', 'btn btn-sm', 'Salir');
     salir.type = 'button';
     salir.addEventListener('click', cerrarSesion);
     acciones.appendChild(salir);
@@ -136,3 +135,28 @@ async function montarNavbar(activa) {
   window.addEventListener('storage', pintarContador);
   return usuario;
 }
+
+// Botón "Mostrar / Ocultar" junto a los campos de contraseña
+function activarOjo(input) {
+  if (input.dataset.ojo) return;
+  input.dataset.ojo = '1';
+
+  const caja = el('div', 'campo-password');
+  input.parentNode.insertBefore(caja, input);
+  caja.appendChild(input);
+
+  const boton = el('button', 'ojo-password', 'Mostrar');
+  boton.type = 'button';
+  boton.setAttribute('aria-label', 'Mostrar contraseña');
+  boton.addEventListener('click', () => {
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    boton.textContent = visible ? 'Mostrar' : 'Ocultar';
+    boton.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+  });
+  caja.appendChild(boton);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[type="password"]').forEach(activarOjo);
+});
