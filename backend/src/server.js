@@ -26,6 +26,12 @@ app.use('/productos', productosRoutes);
 app.use('/facturas', facturasRoutes);
 app.use('/admin', adminRoutes);
 
+// Manejador 404: cualquier ruta no encontrada responde JSON genérico (evita el
+// "Cannot GET ..." por defecto de Express y no revela detalles del framework)
+app.use((req, res) => {
+  res.status(404).json({ error: 'Recurso no encontrado' });
+});
+
 // Manejador central de errores: respuesta JSON genérica, sin exponer el stack trace
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
