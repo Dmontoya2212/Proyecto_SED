@@ -111,11 +111,10 @@ async function montarNavbar(activa) {
   }
 
   const acciones = el('div', 'navbar-actions');
-      if (!usuario || usuario.rol === 'comprador') {
+  if (!usuario || usuario.rol === 'comprador') {
     const bolsa = enlace('', '/carrito.html', 'btn btn-outline btn-sm');
     bolsa.dataset.bolsa = '';
     acciones.appendChild(bolsa);
-  }
   }
 
   if (usuario) {
@@ -136,3 +135,4 @@ async function montarNavbar(activa) {
   window.addEventListener('bolsa:cambio', pintarContador);
   window.addEventListener('storage', pintarContador);
   return usuario;
+}
