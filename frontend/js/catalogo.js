@@ -5,6 +5,7 @@ const contador = document.getElementById('contador');
 const avisos = document.getElementById('avisos');
 
 let productos = [];
+let sesion = null;
 let categoriaActiva = '';
 let temporizador;
 
@@ -106,6 +107,10 @@ filtroCategorias.addEventListener('click', (e) => {
 grid.addEventListener('click', (e) => {
   const boton = e.target.closest('.btn-bolsa');
   if (!boton) return;
+    if (sesion && sesion.rol !== 'comprador') {
+    aviso('Solo las cuentas de comprador pueden usar la bolsa.', 'error');
+    return;
+  }
   const id = Number(boton.dataset.id);
   const producto = productos.find((p) => p.id === id);
   if (!producto) return;
@@ -118,5 +123,6 @@ grid.addEventListener('click', (e) => {
   aviso(`${producto.nombre} se agregó a la bolsa.`, 'success');
 });
 
-montarNavbar('catalogo');
+
+montarNavbar('catalogo').then((u) => { sesion = u; });
 cargar();

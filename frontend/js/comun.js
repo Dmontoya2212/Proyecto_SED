@@ -6,7 +6,8 @@ const CLAVE_BOLSA = 'retromarket_bolsa';
 function dinero(valor) {
   return MONEDA.format(Number(valor));
 }
-
+function fechaHora(valor) {
+return new Date(valor).toLocaleString('es-ES');}
 function el(etiqueta, clase, texto) {
   const nodo = document.createElement(etiqueta);
   if (clase) nodo.className = clase;
@@ -110,9 +111,12 @@ async function montarNavbar(activa) {
   }
 
   const acciones = el('div', 'navbar-actions');
-  const bolsa = enlace('', '/carrito.html', 'btn btn-outline btn-sm');
-  bolsa.dataset.bolsa = '';
-  acciones.appendChild(bolsa);
+      if (!usuario || usuario.rol === 'comprador') {
+    const bolsa = enlace('', '/carrito.html', 'btn btn-outline btn-sm');
+    bolsa.dataset.bolsa = '';
+    acciones.appendChild(bolsa);
+  }
+  }
 
   if (usuario) {
     acciones.appendChild(el('span', 'navbar-usuario', `${usuario.nombre || 'Usuario'} · ${usuario.rol}`));
@@ -132,4 +136,3 @@ async function montarNavbar(activa) {
   window.addEventListener('bolsa:cambio', pintarContador);
   window.addEventListener('storage', pintarContador);
   return usuario;
-}
