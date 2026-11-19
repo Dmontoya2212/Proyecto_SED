@@ -11,6 +11,17 @@ async function crear(compradorId, items) {
     );
     const facturaId = fac.rows[0].id;
     for (const it of items) {
+      // Descuento atómico de stock: solo baja si hay suficiente. Si no, 0 filas
+      // afectadas -> lanzamos y el catch hace ROLLBACK de toda la factura.
+      const upd = await client.query(
+        'UPDATE productos SET stock = stock - $1 WHERE id = $2 AND stock >= $1 RETURNING stock',
+        [it.cantidad, it.producto_id]
+      );
+      if (upd.rowCount === 0) {
+        const error = new Error(`Stock insuficiente para el producto ${it.producto_id}`);
+        error.status = 400;
+        throw error;
+      }
       await client.query(
         `INSERT INTO factura_items (factura_id, producto_id, cantidad, precio_unitario)
          VALUES ($1,$2,$3,$4)`,

@@ -16,6 +16,9 @@ async function crearDesdeCarrito(compradorId, carrito) {
     }
     const prod = await productosRepo.buscarPorId(productoId);
     if (!prod) throw new Error(`Producto ${productoId} no existe`);
+    if (prod.stock < cantidad) {
+      throw new Error(`Stock insuficiente para "${prod.nombre}" (disponible: ${prod.stock})`);
+    }
     items.push({ producto_id: prod.id, cantidad, precio_unitario: prod.precio });
   }
   return facturasRepo.crear(compradorId, items);
