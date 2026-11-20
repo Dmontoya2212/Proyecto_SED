@@ -26,10 +26,9 @@ app.use('/productos', productosRoutes);
 app.use('/facturas', facturasRoutes);
 app.use('/admin', adminRoutes);
 
-// Manejador 404: cualquier ruta no encontrada responde JSON genérico (evita el
-// "Cannot GET ..." por defecto de Express y no revela detalles del framework)
+// Manejador 404: sirve la página de error 404 con el diseño del sitio
 app.use((req, res) => {
-  res.status(404).json({ error: 'Recurso no encontrado' });
+  res.status(404).sendFile(path.join(__dirname, '..', '..', 'frontend', '404.html'));
 });
 
 // Manejador central de errores: respuesta JSON genérica, sin exponer el stack trace
