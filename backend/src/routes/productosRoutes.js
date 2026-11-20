@@ -66,7 +66,7 @@ router.post('/', requiereRol('vendedor', 'administrador'), subirImagen('imagen')
   }
 });
 
-// Vendedor/Admin: editar producto (protección IDOR y soporte de subida de imagen)
+// Vendedor/Admin: editar producto (soporta subida de imagen)
 router.put('/:id', requiereRol('vendedor', 'administrador'), subirImagen('imagen'), async (req, res) => {
   try {
     const datos = { ...req.body };

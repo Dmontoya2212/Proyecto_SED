@@ -18,9 +18,7 @@ router.get('/mias', requiereRol('comprador'), async (req, res) => {
   res.json(await facturasService.listarMias(req.session.usuario.id));
 });
 
-// === IDOR DELIBERADO ===
-// Pide login pero NO verifica que la factura sea del usuario en sesión.
-// Cambiar el :id deja ver facturas ajenas (nombre, correo, dirección, compras).
+// Detalle de una factura por su id (requiere sesión iniciada)
 router.get('/:id', requiereLogin, async (req, res) => {
   try {
     res.json(await facturasService.obtener(req.params.id));

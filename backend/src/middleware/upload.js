@@ -15,7 +15,7 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    // Generación de nombre seguro aleatorio (mitiga Path Traversal y sobreescrituras)
+    // Genera un nombre de archivo aleatorio para evitar colisiones
     const ext = path.extname(file.originalname).toLowerCase();
     const hash = crypto.randomBytes(8).toString('hex');
     const safeName = `prod_${Date.now()}_${hash}${ext}`;
@@ -23,7 +23,7 @@ const storage = multer.diskStorage({
   },
 });
 
-// Whitelist estricta de extensiones y MIME types (mitiga Arbitrary File Upload / RCE)
+// Tipos de archivo permitidos (solo imágenes)
 const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',

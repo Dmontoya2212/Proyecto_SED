@@ -3,7 +3,7 @@ const productosRepo = require('../repositories/productosRepo');
 
 async function crearDesdeCarrito(compradorId, carrito) {
   if (!Array.isArray(carrito) || !carrito.length) throw new Error('El carrito está vacío');
-  // El precio lo tomamos de la BD, no del cliente (eso sí lo hacemos bien)
+  // El precio se toma de la base de datos, no del valor enviado por el cliente
   const items = [];
   for (const linea of carrito) {
     const productoId = Number(linea && linea.producto_id);
@@ -24,9 +24,7 @@ async function crearDesdeCarrito(compradorId, carrito) {
   return facturasRepo.crear(compradorId, items);
 }
 
-// === VULNERABILIDAD DELIBERADA (IDOR) ===
-// No valida que la factura pertenezca al usuario en sesión.
-// La versión segura compararía factura.comprador_id con el id de la sesión.
+// Devuelve el detalle de una factura por su identificador
 async function obtener(id) {
   const factura = await facturasRepo.buscarPorId(id);
   if (!factura) throw new Error('Factura no encontrada');
