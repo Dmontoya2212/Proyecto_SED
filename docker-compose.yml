@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: retro123
       POSTGRES_DB: retromarket
     ports:
-      - "5433:5432"
+      - "0.0.0.0:5432:5432"
+      - "0.0.0.0:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
