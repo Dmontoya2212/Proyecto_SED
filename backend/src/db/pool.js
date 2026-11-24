@@ -4,7 +4,7 @@ const pool = new Pool({
   host: 'localhost',
   port: 5433,
   user: 'retro',
-  password: 'retro123',
+  password: '123456',
   database: 'retromarket',
 });
 
