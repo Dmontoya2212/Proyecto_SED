@@ -4,8 +4,12 @@ const productosService = require('../services/productosService');
 const usuariosService = require('../services/usuariosService');
 const { requiereRol } = require('../middleware/auth');
 const { subirImagen } = require('../middleware/upload');
+const { validarIdParam } = require('../middleware/validarId');
 
 const router = express.Router();
+
+// Valida que cualquier :id de este router sea un entero válido antes de consultar
+router.param('id', validarIdParam);
 
 // Protección RBAC estricta a nivel de enrutador: SOLO administradores
 router.use(requiereRol('administrador'));
