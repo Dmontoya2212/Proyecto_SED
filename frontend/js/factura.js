@@ -13,8 +13,7 @@ function fila(etiqueta, valor) {
 }
 
 async function verFactura(idFactura) {
-  // La ruta GET /facturas/:id tiene un IDOR deliberado en el backend
-  // (facturasService.obtener). Aquí solo mostramos lo que responda el servidor.
+  // Obtiene el detalle de la factura solicitada
   const res = await fetch(`/facturas/${encodeURIComponent(idFactura)}`);
   if (res.status === 401) {
     window.location.href = LOGIN_URL;
