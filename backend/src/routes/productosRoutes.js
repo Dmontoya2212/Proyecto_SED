@@ -2,8 +2,12 @@ const express = require('express');
 const productosService = require('../services/productosService');
 const { requiereRol } = require('../middleware/auth');
 const { subirImagen } = require('../middleware/upload');
+const { validarIdParam } = require('../middleware/validarId');
 
 const router = express.Router();
+
+// Valida que cualquier :id de este router sea un entero válido antes de consultar
+router.param('id', validarIdParam);
 
 // Público: catálogo con filtros opcionales ?categoria= y ?q=
 router.get('/', async (req, res) => {

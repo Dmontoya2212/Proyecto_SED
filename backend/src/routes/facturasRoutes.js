@@ -1,8 +1,12 @@
 const express = require('express');
 const facturasService = require('../services/facturasService');
 const { requiereLogin, requiereRol } = require('../middleware/auth');
+const { validarIdParam } = require('../middleware/validarId');
 
 const router = express.Router();
+
+// Valida que cualquier :id de este router sea un entero válido antes de consultar
+router.param('id', validarIdParam);
 
 // Comprador: genera una factura desde su carrito
 router.post('/', requiereRol('comprador'), async (req, res) => {
