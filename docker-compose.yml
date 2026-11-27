@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    container_name: retromarket-db
+    restart: always
+    environment:
+      POSTGRES_USER: retro
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: retromarket
+    ports:
+      - "0.0.0.0:5432:5432"
+      - "0.0.0.0:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

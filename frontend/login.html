@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container seccion" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh;">
+    <div class="form-card" style="width: 100%; max-width: 440px;">
+      <p class="eyebrow" style="margin-bottom: 6px;">Bienvenido de nuevo</p>
+      <h1 style="font-size: 24px; margin-bottom: 20px;">Iniciar Sesión</h1>
+
+      <div id="avisos" class="avisos"></div>
+
+      <form id="form-login" novalidate>
+        <div class="form-field">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" required placeholder="tu@email.com" autocomplete="email">
+        </div>
+
+        <div class="form-field">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn" style="width: 100%; margin-top: 10px;">
+          Ingresar
+        </button>
+      </form>
+
+      
+    </div>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const usuario = await montarNavbar('login');
+
+      const form = document.getElementById('form-login');
+      const avisos = document.getElementById('avisos');
+      const btn = document.getElementById('btn-submit');
+
+      // Si ya hay sesión activa, avisar que ingresar con otra cuenta cambiará la sesión
+      if (usuario) {
+        avisos.replaceChildren(el(
+          'div',
+          'alert alert-success',
+          `Sesión actual: ${usuario.nombre} (${usuario.rol}). Puedes ingresar con otra cuenta para cambiar de perfil.`
+        ));
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        avisos.replaceChildren();
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+          avisos.replaceChildren(el('div', 'alert alert-error', 'Por favor ingresa correo y contraseña'));
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Verificando...';
+
+        try {
+          const res = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || 'Credenciales inválidas');
+          }
+
+          avisos.replaceChildren(el('div', 'alert alert-success', `Bienvenido, ${data.usuario.nombre}. Redirigiendo...`));
+
+          setTimeout(() => {
+            if (data.usuario && data.usuario.rol === 'administrador') {
+              window.location.href = '/admin-productos.html';
+            } else if (data.usuario && data.usuario.rol === 'vendedor') {
+              window.location.href = '/vendedor.html';
+            } else {
+              window.location.href = '/index.html';
+            }
+          }, 600);
+        } catch (err) {
+          avisos.replaceChildren(el('div', 'alert alert-error', err.message));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Ingresar';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

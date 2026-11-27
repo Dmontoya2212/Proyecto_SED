@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta | RetroMarket</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/comprador.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container seccion">
+    <p class="eyebrow">Nueva cuenta</p>
+    <h1>Únete a RetroMarket</h1>
+    <div id="avisos" class="avisos"></div>
+
+    <form id="form-registro" class="form-card" novalidate>
+      <div class="form-field">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" autocomplete="name" required>
+      </div>
+      <div class="form-field">
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" placeholder="nombre@correo.com" autocomplete="email" required>
+      </div>
+      <div class="form-field">
+        <label for="password">Contraseña (mínimo 6 caracteres)</label>
+        <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required>
+      </div>
+      <!-- el usuario db es: retro -->
+      <div class="form-field">
+        <label for="direccion">Dirección de envío</label>
+        <input type="text" id="direccion" name="direccion" placeholder="Calle, ciudad" autocomplete="street-address">
+      </div>
+      <div class="form-field">
+        <label for="rol">Quiero usar RetroMarket como</label>
+        <select id="rol" name="rol">
+          <option value="comprador">Comprador</option>
+          <option value="vendedor">Vendedor</option>
+        </select>
+      </div>
+      <button type="submit" class="btn" id="enviar" style="width: 100%; margin-top: 6px;">Crear cuenta</button>
+      <p class="texto-suave" style="margin-top: 18px; text-align: center;">¿Ya tienes cuenta? <a href="/login.html">Inicia sesión</a></p>
+    </form>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script src="/js/registro.js"></script>
+</body>
+</html>
